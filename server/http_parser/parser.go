@@ -24,6 +24,7 @@ type Request struct {
 }
 
 func (r *Request) checkReq() (string, bool) {
+	fmt.Println("method from struct is: ", r.Method)
 	if r.Method != "POST" || r.Method != "GET" || r.Method != "PUT" || r.Method != "PATCH" || r.Method != "DELETE" {
 		return "Enter a valid method", false
 	}
@@ -39,7 +40,8 @@ func (r *Request) checkReq() (string, bool) {
 }
 
 func Parser(data []byte) {
-	headerEnd := bytes.Index(data, []byte("\r\n\r\n")) requestlineend := bytes.Index(data, []byte("\r\n"))
+	headerEnd := bytes.Index(data, []byte("\r\n\r\n"))
+	requestlineend := bytes.Index(data, []byte("\r\n"))
 	requestline := string(data[:requestlineend])
 	bodystart := headerEnd + 4
 
@@ -47,20 +49,32 @@ func Parser(data []byte) {
 	method := parts[0]
 	path := parts[1]
 	version := parts[2]
-	headers := string(data[requestlineend:headerEnd])
+	headers := string(data[requestlineend+2 : headerEnd])
+
+	// Content-Length: 25
 
 	headerparts := strings.SplitN(headers, "\r\n", 5)
-	num, err := strconv.Atoi(headerparts[4])
+	cleanheaders := make([]string, len(headerparts))
+
+	for i, header := range headerparts {
+		_, after, found := strings.Cut(header, ": ")
+
+		if found {
+			cleanheaders[i] = after
+		}
+	}
+
+	num, err := strconv.Atoi(cleanheaders[4])
 
 	if err != nil {
 		fmt.Println("shitt an error: ", err)
 	}
 
 	heads := HTTPHeaders{
-		Host:          headerparts[0],
-		UserAgent:     headerparts[1],
-		Accept:        headerparts[2],
-		ContentType:   headerparts[3],
+		Host:          cleanheaders[0],
+		UserAgent:     cleanheaders[1],
+		Accept:        cleanheaders[2],
+		ContentType:   cleanheaders[3],
 		ContentLength: num,
 	}
 
