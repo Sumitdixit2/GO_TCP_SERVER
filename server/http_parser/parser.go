@@ -24,8 +24,8 @@ type Request struct {
 }
 
 func (r *Request) checkReq() (string, bool) {
-	fmt.Println("method from struct is: ", r.Method)
-	if r.Method != "POST" || r.Method != "GET" || r.Method != "PUT" || r.Method != "PATCH" || r.Method != "DELETE" {
+
+	if r.Method != "POST" && r.Method != "GET" && r.Method != "PUT" && r.Method != "PATCH" && r.Method != "DELETE" {
 		return "Enter a valid method", false
 	}
 
