@@ -23,6 +23,14 @@ type Request struct {
 	Body    []byte
 }
 
+// get / route with a basic handler that like sends a hello request which the browser should be able to understand and Parser
+// we will use proper http formating for int
+// step 1 - create a route
+// step 2 - attach a handler to it
+// step 3 - make the handler create a proper http response
+// step 4 - send the response over the conn in the form of bytes.
+// and voila
+
 func (r *Request) checkReq() (string, bool) {
 
 	if r.Method != "POST" && r.Method != "GET" && r.Method != "PUT" && r.Method != "PATCH" && r.Method != "DELETE" {
@@ -39,7 +47,21 @@ func (r *Request) checkReq() (string, bool) {
 	return "request is chill", true
 }
 
-func Parser(data []byte) {
+func (r *Request) route(path string) (bool, string) {
+	if r.Path != path {
+		return false, "path is not correct ig?"
+	}
+
+	if r.Method != "POST" {
+		return false, "enter a valid method!"
+	}
+
+	if len(r.Body) == 0 {
+		return false, "Body is required!"
+	}
+}
+
+func Parser(data []byte) Request {
 	headerEnd := bytes.Index(data, []byte("\r\n\r\n"))
 	requestlineend := bytes.Index(data, []byte("\r\n"))
 	requestline := string(data[:requestlineend])
@@ -93,5 +115,7 @@ func Parser(data []byte) {
 	if check == false {
 		fmt.Println("shit an error")
 	}
+
+	return req
 
 }

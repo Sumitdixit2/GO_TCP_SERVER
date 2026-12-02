@@ -13,11 +13,14 @@ import (
 //what i need is the clientreq type and the client res type like what to send to the client...
 
 type res struct {
-	Version    string
-	StatusCode int
-	Headers    httpparser.HTTPHeaders
-	Body       []byte
+	Version      string
+	StatusCode   int
+	ReasonPhrase string
+	Headers      httpparser.HTTPHeaders
+	Body         []byte
 }
+
+func (r *req)
 
 func main() {
 	listener, err := net.Listen("tcp", ":8080")
@@ -55,7 +58,7 @@ func handleconnection(conn net.Conn) {
 
 	fmt.Println("data from client is: ", message)
 
-	httpparser.Parser(buffer[:n])
+	req := httpparser.Parser(buffer[:n])
 
 	conn.Write([]byte("hello client this is the server nd i got your message right here"))
 }
