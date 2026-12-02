@@ -23,6 +23,14 @@ type Request struct {
 	Body    []byte
 }
 
+type Res struct {
+	Version      string
+	StatusCode   int
+	ReasonPhrase string
+	Headers      HTTPHeaders
+	Body         []byte
+}
+
 // get / route with a basic handler that like sends a hello request which the browser should be able to understand and Parser
 // we will use proper http formating for int
 // step 1 - create a route
@@ -47,18 +55,16 @@ func (r *Request) checkReq() (string, bool) {
 	return "request is chill", true
 }
 
-func (r *Request) route(path string) (bool, string) {
-	if r.Path != path {
-		return false, "path is not correct ig?"
+func (r *Request) handle(handler func()) (Res, error) {
+	res := Res{}
+	if r.Path == "" {
+		return res, fmt.Errorf("empty path not allowed")
 	}
 
-	if r.Method != "POST" {
-		return false, "enter a valid method!"
-	}
+	res = handler(r)
 
-	if len(r.Body) == 0 {
-		return false, "Body is required!"
-	}
+	return res, nil
+
 }
 
 func Parser(data []byte) Request {
