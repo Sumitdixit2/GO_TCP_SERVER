@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"tcp-server/server/handler"
+	httpparser "tcp-server/server/http_parser"
 )
 
 // goal is to umm... ig like take our res from client , parse the binary data into proper format
@@ -48,6 +50,8 @@ func handleconnection(conn net.Conn) {
 	fmt.Println("data from client is: ", message)
 
 	req := httpparser.Parser(buffer[:n])
+
+	req.Handle(handler.Handler)
 
 	conn.Write([]byte("hello client this is the server nd i got your message right here"))
 }

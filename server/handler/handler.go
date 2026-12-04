@@ -6,7 +6,7 @@ import (
 	httpparser "tcp-server/server/http_parser"
 )
 
-func handler(r *httpparser.Request) httpparser.Res {
+func Handler(r *httpparser.Request) httpparser.Res {
 	res := httpparser.Res{}
 	body := "<h1>Hello from my TCP server!</h1>"
 	data, err := json.Marshal(body)

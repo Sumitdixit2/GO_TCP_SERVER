@@ -55,13 +55,15 @@ func (r *Request) checkReq() (string, bool) {
 	return "request is chill", true
 }
 
-func (r *Request) handle(handler func()) (Res, error) {
+func (r *Request) Handle(handler func(*Request) Res) (Res, error) {
 	res := Res{}
 	if r.Path == "" {
 		return res, fmt.Errorf("empty path not allowed")
 	}
 
 	res = handler(r)
+
+	fmt.Println("response from the handler is: ", res)
 
 	return res, nil
 
