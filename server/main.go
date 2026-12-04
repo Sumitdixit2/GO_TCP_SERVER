@@ -51,7 +51,15 @@ func handleconnection(conn net.Conn) {
 
 	req := httpparser.Parser(buffer[:n])
 
-	req.Handle(handler.Handler)
+	res, err := req.Handle(handler.Handler)
 
-	conn.Write([]byte("hello client this is the server nd i got your message right here"))
+	if err != nil {
+		fmt.Println("shit error while handling the req: ", err)
+		return
+	}
+
+	res.Send(conn)
+
+	fmt.Println("here is the response yay: ", res)
+
 }

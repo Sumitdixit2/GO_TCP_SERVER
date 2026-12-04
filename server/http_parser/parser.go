@@ -3,6 +3,8 @@ package httpparser
 import (
 	"bytes"
 	"fmt"
+	"io"
+	"net"
 	"strconv"
 	"strings"
 )
@@ -67,6 +69,36 @@ func (r *Request) Handle(handler func(*Request) Res) (Res, error) {
 
 	return res, nil
 
+}
+
+func (w *Res) Send(conn net.Conn) (int, error) {
+	w.Headers.ContentLength = len(w.Body)
+
+	message := fmt.Sprintf(
+		"HTTP/1.1 %d %s\r\n"+
+			"Host: %s\r\n"+
+			"User-Agent: %s\r\n"+
+			"Accept: %s\r\n"+
+			"Content-Type: %s\r\n"+
+			"Content-Length: %d\r\n"+
+			"\r\n"+"Body: %s",
+		w.StatusCode,
+		w.ReasonPhrase,
+		w.Headers.Host,
+		w.Headers.UserAgent,
+		w.Headers.Accept,
+		w.Headers.ContentType,
+		w.Headers.ContentLength,
+		w.Body,
+	)
+
+	n, err := io.WriteString(conn, message)
+	if err != nil {
+		return n, err
+	}
+
+	bodyN, err := conn.Write(w.Body)
+	return n + bodyN, err
 }
 
 func Parser(data []byte) Request {
