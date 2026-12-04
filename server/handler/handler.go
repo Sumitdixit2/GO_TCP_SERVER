@@ -1,20 +1,13 @@
 package handler
 
 import (
-	"encoding/json"
-	"fmt"
 	httpparser "tcp-server/server/http_parser"
 )
 
 func Handler(r *httpparser.Request) httpparser.Res {
 	res := httpparser.Res{}
 	body := "<h1>Hello from my TCP server!</h1>"
-	data, err := json.Marshal(body)
-
-	if err != nil {
-		fmt.Println("shit an error: ", err)
-		return res
-	}
+	data := []byte(body)
 
 	res = httpparser.Res{
 		Version:      r.Version,
